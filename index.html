@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ціноутворення, виручка, витрати та прибуток — Інтерактивний тренажер</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Екран реєстрації учня -->
+  <div id="registration-overlay" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="reg-title">
+    <div class="modal-card">
+      <div class="modal-badge">Підприємництво та фінансова грамотність • 10 клас</div>
+      <h1 id="reg-title">Інтерактивний навчальний модуль:<br>Ціноутворення та фінансовий результат</h1>
+      <p class="modal-subtitle">Заповніть дані перед початком роботи. Уся статистика проходження, спроби, таймер та підсумковий бал за 12-бальною шкалою фіксуються автоматично.</p>
+      <form id="registration-form" novalidate>
+        <div class="form-group">
+          <label for="student-name">Прізвище та ім'я учня (ПІБ) <span class="req">*</span></label>
+          <input type="text" id="student-name" name="studentName" placeholder="Наприклад: Коваленко Олександр" required autocomplete="name">
+          <span class="field-error" id="name-error"></span>
+        </div>
+        <div class="form-group">
+          <label for="student-class">Клас <span class="req">*</span></label>
+          <input type="text" id="student-class" name="studentClass" placeholder="Наприклад: 10-А" required>
+          <span class="field-error" id="class-error"></span>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg btn-block">Розпочати навчання та тестування</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Верхня панель навігації та телеметрії -->
+  <header class="app-header">
+    <div class="container header-grid">
+      <div class="brand-block">
+        <span class="brand-tag">Бізнес-тренажер</span>
+        <h2>Ціна • Виручка • Витрати • Прибуток</h2>
+      </div>
+
+      <div class="telemetry-bar" aria-label="Статистика учня">
+        <div class="stat-pill">
+          <span class="stat-label">Учень</span>
+          <strong id="hud-student">—</strong>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">Час</span>
+          <strong id="hud-timer">00:00</strong>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">Спроби / Помилки</span>
+          <strong><span id="hud-attempts">0</span> / <span id="hud-errors">0</span></strong>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">Виконано</span>
+          <strong><span id="hud-completed">0</span> / <span id="hud-total">11</span></strong>
+        </div>
+        <div class="stat-pill stat-pill-grade">
+          <span class="stat-label">Оцінка</span>
+          <strong><span id="hud-grade">1</span> / 12</strong>
+        </div>
+      </div>
+    </div>
+
+    <nav class="main-nav" aria-label="Розділи модуля">
+      <div class="container nav-tabs" role="tablist">
+        <button class="nav-tab active" role="tab" aria-selected="true" data-tab="theory">1. Повна теорія та приклади</button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-tab="simulators">2. Інтерактивні симулятори</button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-tab="cases">3. Ситуаційні задачі (6)</button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-tab="quiz">4. Контрольний тест (5)</button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-tab="report">5. Підсумковий звіт</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container main-content">
+    <!-- ==================== РОЗДІЛ 1: ТЕОРІЯ ==================== -->
+    <section id="tab-theory" class="tab-panel active" role="tabpanel">
+      <div class="section-intro">
+        <h2>1. Теоретичний блок: від собівартості до чистого прибутку</h2>
+        <p>Уважно вивчіть кожне економічне поняття, ланцюжок руху товару та покрокові приклади обчислень перед переходом до симуляторів і практичних задач.</p>
+      </div>
+
+      <!-- Графічна схема руху товару від виробника до покупця -->
+      <article class="card schema-card">
+        <h3>Графічна схема формування ціни від виробника до покупця</h3>
+        <p class="muted">Кожен учасник ланцюга постачання додає власні витрати та націнку, щоб покрити діяльність і отримати прибуток:</p>
+        <div class="price-chain" role="img" aria-label="Схема формування ціни: Собівартість виробника -> Ціна виробника -> Закупівельна ціна магазину -> Торгова націнка -> Роздрібна ціна для покупця">
+          <div class="chain-step step-1">
+            <div class="step-num">Етап 1</div>
+            <div class="step-title">Собівартість виробництва</div>
+            <div class="step-desc">Сировина, зарплата робітників, електроенергія, амортизація обладнання.</div>
+            <div class="step-formula">S<sub>вир</sub> = Витрати на виготовлення</div>
+          </div>
+          <div class="chain-arrow" aria-hidden="true">
+            <span>+ Прибуток виробника</span>
+            <div class="arrow-line">➔</div>
+          </div>
+          <div class="chain-step step-2">
+            <div class="step-num">Етап 2</div>
+            <div class="step-title">Ціна виробника (відпускна)</div>
+            <div class="step-desc">Ціна, за якою завод або фабрика продає партію товару оптовику чи магазину.</div>
+            <div class="step-formula">Ц<sub>вир</sub> = S<sub>вир</sub> + П<sub>вир</sub></div>
+          </div>
+          <div class="chain-arrow" aria-hidden="true">
+            <span>+ Логістика / Доставка</span>
+            <div class="arrow-line">➔</div>
+          </div>
+          <div class="chain-step step-3">
+            <div class="step-num">Етап 3</div>
+            <div class="step-title">Закупівельна ціна магазину</div>
+            <div class="step-desc">Вартість, за якою торговельне підприємство придбало товар для перепродажу.</div>
+            <div class="step-formula">Ц<sub>зак</sub> = Ц<sub>вир</sub> (+ доставка)</div>
+          </div>
+          <div class="chain-arrow" aria-hidden="true">
+            <span>+ Торгова націнка (грн або %)</span>
+            <div class="arrow-line">➔</div>
+          </div>
+          <div class="chain-step step-4">
+            <div class="step-num">Етап 4</div>
+            <div class="step-title">Роздрібна ціна для покупця</div>
+            <div class="step-desc">Кінцева ціна на ціннику в магазині, за якою товар купує споживач.</div>
+            <div class="step-formula">Ц<sub>роздр</sub> = Ц<sub>зак</sub> + Націнка</div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Повні теоретичні визначення 8 ключових категорій -->
+      <div class="theory-grid">
+        <article class="card theory-item">
+          <div class="badge-term">1. Собівартість (S)</div>
+          <h3>Собівартість продукції або послуги</h3>
+          <p><strong>Собівартість</strong> — це грошове вираження всіх поточних витрат підприємства на виробництво та реалізацію одиниці продукції (сировина, матеріали, паливо, енергія, заробітна плата виробничого персоналу, відрахування на соціальні заходи, амортизація обладнання).</p>
+          <div class="formula-box">
+            <strong>Формула:</strong> Собівартість одиниці = Загальні виробничі витрати ÷ Кількість виготовлених одиниць
+          </div>
+        </article>
+
+        <article class="card theory-item">
+          <div class="badge-term">2. Ціна виробника (Ц<sub>вир</sub>)</div>
+          <h3>Ціна виробника (відпускна ціна)</h3>
+          <p><strong>Ціна виробника</strong> — це ціна, за якою підприємство-виробник реалізує виготовлену продукцію торговельним організаціям, посередникам або безпосередньо споживачам. Вона повинна покривати собівартість і забезпечувати виробнику плановий прибуток.</p>
+          <div class="formula-box">
+            <strong>Формула:</strong> Ц<sub>вир</sub> = Собівартість + Прибуток виробника
+          </div>
+        </article>
+
+        <article class="card theory-item">
+          <div class="badge-term">3. Закупівельна ціна (Ц<sub>зак</sub>)</div>
+          <h3>Закупівельна (оптова) ціна</h3>
+          <p><strong>Закупівельна ціна</strong> — це ціна, за якою торговельне підприємство (магазин, супермаркет, інтернет-магазин) купує товар у виробника або оптового постачальника для подальшого перепродажу. Якщо транспортування оплачується окремо, воно входить у витрати обігу.</p>
+          <div class="formula-box">
+            <strong>Формула:</strong> Ц<sub>зак</sub> = Ц<sub>вир</sub> (або ціна постачальника за одиницю товару)
+          </div>
+        </article>
+
+        <article class="card theory-item">
+          <div class="badge-term">4. Торгова націнка (Н)</div>
+          <h3>Торгова націнка (абсолютна та відносна)</h3>
+          <p><strong>Торгова націнка</strong> — це надбавка до закупівельної ціни товару, яку встановлює продавець для покриття витрат магазину (оренда, зарплата продавців, комунальні послуги, податки) та отримання прибутку. Вимірюється у гривнях або у відсотках від закупівельної ціни.</p>
+          <div class="formula-box">
+            <strong>Формули:</strong><br>
+            Націнка (грн) = Ц<sub>роздр</sub> − Ц<sub>зак</sub><br>
+            Націнка (%) = (Націнка (грн) ÷ Ц<sub>зак</sub>) × 100%
+          </div>
+        </article>
+
+        <article class="card theory-item">
+          <div class="badge-term">5. Роздрібна ціна (Ц<sub>роздр</sub>)</div>
+          <h3>Роздрібна ціна</h3>
+          <p><strong>Роздрібна ціна</strong> — це остаточна ціна, за якою товар продається кінцевому споживачеві поштучно або невеликими партіями в роздрібній торговельній мережі. Саме цю суму покупець бачить на ціннику та сплачує на касі.</p>
+          <div class="formula-box">
+            <strong>Формули:</strong><br>
+            Ц<sub>роздр</sub> = Ц<sub>зак</sub> + Націнка (грн)<br>
+            Ц<sub>роздр</sub> = Ц<sub>зак</sub> × (1 + Націнка (%) ÷ 100)
+          </div>
+        </article>
+
+        <article class="card theory-item">
+          <div class="badge-term">6. Виручка (TR / В)</div>
+          <h3>Виручка від реалізації (дохід)</h3>
+          <p><strong>Виручка</strong> — це загальна сума грошових коштів, яку підприємство або магазин отримує від продажу всіх товарів чи послуг за певний період часу (день, місяць, рік) до вирахування будь-яких витрат.</p>
+          <div class="formula-box">
+            <strong>Формула:</strong> Виручка = Роздрібна ціна × Кількість проданих одиниць (Q)
+          </div>
+        </article>
+
+        <article class="card theory-item">
+          <div class="badge-term">7. Витрати (TC)</div>
+          <h3>Витрати підприємства (постійні та змінні)</h3>
+          <p><strong>Витрати</strong> — це сукупність усіх ресурсів у грошовій формі, витрачених на закупівлю товару та забезпечення роботи бізнесу. Поділяються на <strong>змінні</strong> (закупівля товару, пакування, доставка, що залежать від обсягу продажів) та <strong>постійні</strong> (оренда, оклади, інтернет, охорона, що не залежать від кількості проданого товару).</p>
+          <div class="formula-box">
+            <strong>Формула:</strong> Загальні витрати = (Ц<sub>зак</sub> × Q) + Постійні витрати + Інші змінні витрати
+          </div>
+        </article>
+
+        <article class="card theory-item">
+          <div class="badge-term">8. Прибуток (П)</div>
+          <h3>Валовий та чистий прибуток (або збиток)</h3>
+          <p><strong>Прибуток</strong> — це головний фінансовий результат діяльності підприємства, що показує, наскільки виручка перевищує загальні витрати. Якщо витрати більші за виручку, бізнес отримує <strong>збиток</strong> (від'ємний результат).</p>
+          <div class="formula-box">
+            <strong>Формула:</strong> Прибуток = Виручка − Загальні витрати<br>
+            <em>Рентабельність продажів (%) = (Прибуток ÷ Виручка) × 100%</em>
+          </div>
+        </article>
+      </div>
+
+      <!-- Покрокові розрахунки за всіма 4 базовими прикладами -->
+      <article class="card examples-card">
+        <h3>Покрокові розрахунки на базових прикладах</h3>
+        <p class="muted">Розгляньте детальний алгоритм обчислень для чотирьох типових товарів роздрібної торгівлі:</p>
+
+        <div class="examples-grid">
+          <!-- Приклад 1: Вода 25 / 30 грн -->
+          <div class="example-box">
+            <div class="example-header">
+              <span class="example-icon">💧</span>
+              <div>
+                <h4>Приклад 1. Пляшка питної води</h4>
+                <span class="example-params">Закупівельна ціна: <strong>25 грн</strong> • Роздрібна ціна: <strong>30 грн</strong></span>
+              </div>
+            </div>
+            <ol class="step-list">
+              <li><strong>Крок 1. Визначаємо торгову націнку у гривнях:</strong><br>
+                Націнка (грн) = Ц<sub>роздр</sub> − Ц<sub>зак</sub> = 30 − 25 = <strong>5 грн</strong> з кожної пляшки.</li>
+              <li><strong>Крок 2. Обчислюємо відсоток торгової націнки:</strong><br>
+                Націнка (%) = (5 ÷ 25) × 100% = 0,2 × 100% = <strong>20%</strong>.</li>
+              <li><strong>Крок 3. Розраховуємо результат при продажі партії з 200 пляшок (за постійних витрат 400 грн):</strong><br>
+                • Виручка = 30 × 200 = <strong>6 000 грн</strong>.<br>
+                • Витрати на закупівлю = 25 × 200 = <strong>5 000 грн</strong>.<br>
+                • Загальні витрати = 5 000 + 400 = <strong>5 400 грн</strong>.<br>
+                • Чистий прибуток = 6 000 − 5 400 = <strong>600 грн</strong>.</li>
+            </ol>
+          </div>
+
+          <!-- Приклад 2: Шоколад 20 / 25 грн -->
+          <div class="example-box">
+            <div class="example-header">
+              <span class="example-icon">🍫</span>
+              <div>
+                <h4>Приклад 2. Плитка шоколаду</h4>
+                <span class="example-params">Закупівельна ціна: <strong>20 грн</strong> • Роздрібна ціна: <strong>25 грн</strong></span>
+              </div>
+            </div>
+            <ol class="step-list">
+              <li><strong>Крок 1. Визначаємо торгову націнку у гривнях:</strong><br>
+                Націнка (грн) = Ц<sub>роздр</sub> − Ц<sub>зак</sub> = 25 − 20 = <strong>5 грн</strong> з однієї плитки.</li>
+              <li><strong>Крок 2. Обчислюємо відсоток торгової націнки:</strong><br>
+                Націнка (%) = (5 ÷ 20) × 100% = 0,25 × 100% = <strong>25%</strong>.<br>
+                <em>Зверніть увагу: грошова націнка така сама, як у води (5 грн), але у відсотках вона вища (25% проти 20%), бо нижча закупівельна ціна!</em></li>
+              <li><strong>Крок 3. Розраховуємо результат при продажі 120 плиток (за постійних витрат 250 грн):</strong><br>
+                • Виручка = 25 × 120 = <strong>3 000 грн</strong>.<br>
+                • Загальні витрати = (20 × 120) + 250 = 2 400 + 250 = <strong>2 650 грн</strong>.<br>
+                • Чистий прибуток = 3 000 − 2 650 = <strong>350 грн</strong>.</li>
+            </ol>
+          </div>
+
+          <!-- Приклад 3: Зошит 18 / 27 грн -->
+          <div class="example-box">
+            <div class="example-header">
+              <span class="example-icon">📓</span>
+              <div>
+                <h4>Приклад 3. Шкільний зошит</h4>
+                <span class="example-params">Закупівельна ціна: <strong>18 грн</strong> • Роздрібна ціна: <strong>27 грн</strong></span>
+              </div>
+            </div>
+            <ol class="step-list">
+              <li><strong>Крок 1. Визначаємо торгову націнку у гривнях:</strong><br>
+                Націнка (грн) = Ц<sub>роздр</sub> − Ц<sub>зак</sub> = 27 − 18 = <strong>9 грн</strong> з кожного зошита.</li>
+              <li><strong>Крок 2. Обчислюємо відсоток торгової націнки:</strong><br>
+                Націнка (%) = (9 ÷ 18) × 100% = 0,5 × 100% = <strong>50%</strong>.</li>
+              <li><strong>Крок 3. Розраховуємо результат при продажі 300 зошитів (за постійних витрат 900 грн):</strong><br>
+                • Виручка = 27 × 300 = <strong>8 100 грн</strong>.<br>
+                • Загальні витрати = (18 × 300) + 900 = 5 400 + 900 = <strong>6 300 грн</strong>.<br>
+                • Чистий прибуток = 8 100 − 6 300 = <strong>1 800 грн</strong>.</li>
+            </ol>
+          </div>
+
+          <!-- Приклад 4: Комп'ютерна миша 250 / 350 грн -->
+          <div class="example-box">
+            <div class="example-header">
+              <span class="example-icon">🖱️</span>
+              <div>
+                <h4>Приклад 4. Комп'ютерна миша</h4>
+                <span class="example-params">Закупівельна ціна: <strong>250 грн</strong> • Роздрібна ціна: <strong>350 грн</strong></span>
+              </div>
+            </div>
+            <ol class="step-list">
+              <li><strong>Крок 1. Визначаємо торгову націнку у гривнях:</strong><br>
+                Націнка (грн) = Ц<sub>роздр</sub> − Ц<sub>зак</sub> = 350 − 250 = <strong>100 грн</strong> з однієї миші.</li>
+              <li><strong>Крок 2. Обчислюємо відсоток торгової націнки:</strong><br>
+                Націнка (%) = (100 ÷ 250) × 100% = 0,4 × 100% = <strong>40%</strong>.</li>
+              <li><strong>Крок 3. Розраховуємо результат при продажі 40 мишей (за постійних витрат 1 500 грн):</strong><br>
+                • Виручка = 350 × 40 = <strong>14 000 грн</strong>.<br>
+                • Загальні витрати = (250 × 40) + 1 500 = 10 000 + 1 500 = <strong>11 500 грн</strong>.<br>
+                • Чистий прибуток = 14 000 − 11 500 = <strong>2 500 грн</strong>.</li>
+            </ol>
+          </div>
+        </div>
+      </article>
+
+      <div class="section-footer-nav">
+        <button type="button" class="btn btn-primary" data-goto-tab="simulators">Перейти до інтерактивних симуляторів ➔</button>
+      </div>
+    </section>
+
+    <!-- ==================== РОЗДІЛ 2: СИМУЛЯТОРИ ==================== -->
+    <section id="tab-simulators" class="tab-panel" role="tabpanel" hidden>
+      <div class="section-intro">
+        <h2>2. Інтерактивні симулятори ціноутворення та прибутку</h2>
+        <p>Змінюйте вхідні параметри або обирайте готові пресети базових товарів, щоб дослідити, як націнка, обсяг продажів та постійні витрати впливають на фінансовий результат.</p>
+      </div>
+
+      <div class="simulators-grid">
+        <!-- Симулятор 1: Конструктор ціни від виробника до покупця -->
+        <article class="card sim-card">
+          <div class="sim-header">
+            <h3>Симулятор 1. Конструктор роздрібної ціни</h3>
+            <div class="preset-group" aria-label="Швидкі приклади">
+              <button type="button" class="btn-chip" data-preset="water">💧 Вода (25/30)</button>
+              <button type="button" class="btn-chip" data-preset="choco">🍫 Шоколад (20/25)</button>
+              <button type="button" class="btn-chip" data-preset="notebook">📓 Зошит (18/27)</button>
+              <button type="button" class="btn-chip" data-preset="mouse">🖱️ Миша (250/350)</button>
+            </div>
+          </div>
+
+          <div class="sim-inputs">
+            <div class="form-group">
+              <label for="sim1-cost">Собівартість виробника (грн)</label>
+              <input type="number" id="sim1-cost" min="0" step="0.5" value="18">
+            </div>
+            <div class="form-group">
+              <label for="sim1-prod-profit">Прибуток виробника (грн)</label>
+              <input type="number" id="sim1-prod-profit" min="0" step="0.5" value="7">
+            </div>
+            <div class="form-group">
+              <label for="sim1-logistics">Логістика до магазину (грн/од.)</label>
+              <input type="number" id="sim1-logistics" min="0" step="0.5" value="0">
+            </div>
+            <div class="form-group">
+              <label for="sim1-markup-pct">Торгова націнка магазину (%)</label>
+              <input type="number" id="sim1-markup-pct" min="0" max="1000" step="1" value="20">
+            </div>
+          </div>
+
+          <div id="sim1-warning" class="alert alert-warning" hidden></div>
+
+          <div class="sim-results-grid">
+            <div class="res-box">
+              <span>Ціна виробника</span>
+              <strong id="sim1-out-prod-price">25.00 грн</strong>
+            </div>
+            <div class="res-box">
+              <span>Закупівельна ціна</span>
+              <strong id="sim1-out-buy-price">25.00 грн</strong>
+            </div>
+            <div class="res-box">
+              <span>Торгова націнка (грн)</span>
+              <strong id="sim1-out-markup-uah">5.00 грн</strong>
+            </div>
+            <div class="res-box res-box-highlight">
+              <span>Роздрібна ціна</span>
+              <strong id="sim1-out-retail-price">30.00 грн</strong>
+            </div>
+          </div>
+
+          <div class="stacked-bar-wrap" aria-label="Структура роздрібної ціни">
+            <div class="stacked-bar">
+              <div id="bar-cost" class="bar-seg seg-cost" style="width: 60%;" title="Собівартість"></div>
+              <div id="bar-prod" class="bar-seg seg-prod" style="width: 23.3%;" title="Прибуток виробника"></div>
+              <div id="bar-log" class="bar-seg seg-log" style="width: 0%;" title="Логістика"></div>
+              <div id="bar-markup" class="bar-seg seg-markup" style="width: 16.7%;" title="Торгова націнка"></div>
+            </div>
+            <div class="bar-legend">
+              <span><i class="dot seg-cost"></i> Собівартість (<b id="lbl-pct-cost">60%</b>)</span>
+              <span><i class="dot seg-prod"></i> Прибуток виробника (<b id="lbl-pct-prod">23%</b>)</span>
+              <span><i class="dot seg-log"></i> Логістика (<b id="lbl-pct-log">0%</b>)</span>
+              <span><i class="dot seg-markup"></i> Націнка магазину (<b id="lbl-pct-markup">17%</b>)</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Симулятор 2: Калькулятор виручки, витрат, прибутку та точки беззбитковості -->
+        <article class="card sim-card">
+          <div class="sim-header">
+            <h3>Симулятор 2. Моделювання прибутку та беззбитковості</h3>
+            <button type="button" class="btn-chip" id="sim2-sync-btn">⇄ Взяти ціни з Симулятора 1</button>
+          </div>
+
+          <div class="sim-inputs">
+            <div class="form-group">
+              <label for="sim2-buy-price">Закупівельна ціна (грн/од.)</label>
+              <input type="number" id="sim2-buy-price" min="0" step="0.5" value="250">
+            </div>
+            <div class="form-group">
+              <label for="sim2-retail-price">Роздрібна ціна (грн/од.)</label>
+              <input type="number" id="sim2-retail-price" min="0" step="0.5" value="350">
+            </div>
+            <div class="form-group">
+              <label for="sim2-qty">Кількість проданого товару (шт.)</label>
+              <input type="number" id="sim2-qty" min="0" step="1" value="40">
+            </div>
+            <div class="form-group">
+              <label for="sim2-fixed-costs">Постійні витрати за період (грн)</label>
+              <input type="number" id="sim2-fixed-costs" min="0" step="50" value="1500">
+            </div>
+          </div>
+
+          <div id="sim2-warning" class="alert alert-warning" hidden></div>
+
+          <div class="sim-results-grid">
+            <div class="res-box">
+              <span>Націнка на 1 од.</span>
+              <strong id="sim2-out-unit-margin">100.00 грн (40%)</strong>
+            </div>
+            <div class="res-box">
+              <span>Виручка (TR)</span>
+              <strong id="sim2-out-revenue">14 000.00 грн</strong>
+            </div>
+            <div class="res-box">
+              <span>Загальні витрати (TC)</span>
+              <strong id="sim2-out-costs">11 500.00 грн</strong>
+            </div>
+            <div class="res-box res-box-highlight" id="sim2-profit-box">
+              <span>Чистий прибуток / збиток</span>
+              <strong id="sim2-out-profit">+2 500.00 грн</strong>
+            </div>
+          </div>
+
+          <div class="breakeven-panel">
+            <div>
+              <strong>Точка беззбитковості:</strong> <span id="sim2-out-bep">15 шт.</span>
+              <span class="muted" id="sim2-out-bep-desc">(мінімальний обсяг продажів для покриття постійних витрат)</span>
+            </div>
+            <div class="progress-track">
+              <div id="sim2-bep-bar" class="progress-fill" style="width: 100%;"></div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="section-footer-nav">
+        <button type="button" class="btn btn-secondary" data-goto-tab="theory">← Назад до теорії</button>
+        <button type="button" class="btn btn-primary" data-goto-tab="cases">Перейти до ситуаційних задач ➔</button>
+      </div>
+    </section>
+
+    <!-- ==================== РОЗДІЛ 3: СИТУАЦІЙНІ ЗАДАЧІ ==================== -->
+    <section id="tab-cases" class="tab-panel" role="tabpanel" hidden>
+      <div class="section-intro">
+        <h2>3. Ситуаційні бізнес-задачі (6 завдань)</h2>
+        <p>Усі 6 ситуаційних задач відкриті одразу на сторінці. Виконайте розрахунки, введіть числові відповіді та натисніть «Перевірити задачу». За кожну правильно розв'язану задачу нараховується <strong>1 бал</strong> (повторне натискання на вже зараховану задачу балів не додає).</p>
+      </div>
+
+      <div id="cases-container" class="tasks-list"></div>
+
+      <div class="section-footer-nav">
+        <button type="button" class="btn btn-secondary" data-goto-tab="simulators">← До симуляторів</button>
+        <button type="button" class="btn btn-primary" data-goto-tab="quiz">Перейти до контрольного тесту ➔</button>
+      </div>
+    </section>
+
+    <!-- ==================== РОЗДІЛ 4: КОНТРОЛЬНИЙ ТЕСТ ==================== -->
+    <section id="tab-quiz" class="tab-panel" role="tabpanel" hidden>
+      <div class="section-intro">
+        <h2>4. Контрольний тест на розуміння економічних категорій (5 питань)</h2>
+        <p>Оберіть одну правильну відповідь у кожному питанні та натисніть «Перевірити відповідь». За кожне правильно виконане питання нараховується <strong>1 бал</strong>.</p>
+      </div>
+
+      <div id="quiz-container" class="tasks-list"></div>
+
+      <div class="section-footer-nav">
+        <button type="button" class="btn btn-secondary" data-goto-tab="cases">← До ситуаційних задач</button>
+        <button type="button" class="btn btn-primary" data-goto-tab="report">Переглянути підсумковий звіт ➔</button>
+      </div>
+    </section>
+
+    <!-- ==================== РОЗДІЛ 5: ПІДСУМКОВИЙ ЗВІТ ==================== -->
+    <section id="tab-report" class="tab-panel" role="tabpanel" hidden>
+      <div class="section-intro">
+        <h2>5. Підсумкова статистика та формування звіту</h2>
+        <p>Перевірте зведені показники виконання модуля. Звіт містить виключно реєстраційні дані учня, часові показники, кількість спроб, помилок, відсоток успішності та підсумкову оцінку за 12-бальною шкалою.</p>
+      </div>
+
+      <article class="card report-card" id="printable-report">
+        <div class="report-header">
+          <div>
+            <span class="brand-tag">Офіційна статистика навчального модуля</span>
+            <h3>Звіт про виконання тренажера: «Ціноутворення, виручка, витрати та прибуток»</h3>
+          </div>
+          <div class="report-grade-badge">
+            <span>Підсумковий бал</span>
+            <strong id="rep-grade">1 / 12</strong>
+          </div>
+        </div>
+
+        <div class="report-meta-grid">
+          <div class="meta-item">
+            <span class="meta-label">Учень (ПІБ)</span>
+            <strong id="rep-student">—</strong>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Клас</span>
+            <strong id="rep-class">—</strong>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Дата проходження</span>
+            <strong id="rep-date">—</strong>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Затрачений час</span>
+            <strong id="rep-time">00:00</strong>
+          </div>
+        </div>
+
+        <div class="report-stats-grid">
+          <div class="stat-box">
+            <span class="stat-box-title">Ситуаційні задачі</span>
+            <strong id="rep-cases-score">0 з 6</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-box-title">Контрольний тест</span>
+            <strong id="rep-quiz-score">0 з 5</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-box-title">Усього зараховано</span>
+            <strong id="rep-total-correct">0 з 11 (0%)</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-box-title">Усього спроб / Помилок</span>
+            <strong id="rep-attempts-errors">0 / 0</strong>
+          </div>
+        </div>
+
+        <div class="report-summary-table-wrap">
+          <table class="report-table">
+            <thead>
+              <tr>
+                <th>Код завдання</th>
+                <th>Блок</th>
+                <th>Статус</th>
+                <th>Спроб</th>
+                <th>Помилок</th>
+                <th>Зараховано балів</th>
+              </tr>
+            </thead>
+            <tbody id="rep-table-body"></tbody>
+          </table>
+        </div>
+
+        <div class="report-actions no-print">
+          <button type="button" class="btn btn-primary" id="btn-download-pdf">Завантажити / Роздрукувати PDF-звіт</button>
+          <button type="button" class="btn btn-outline-danger" id="btn-reset-progress">Скинути прогрес і почати заново</button>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="app-footer no-print">
+    <div class="container">
+      <span>Навчальний інтерактивний модуль з підприємництва та фінансової грамотності (10 клас) • 12-бальна система оцінювання</span>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
